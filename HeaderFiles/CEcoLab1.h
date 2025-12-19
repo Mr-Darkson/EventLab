@@ -21,16 +21,28 @@
 #define __C_ECOLAB1_H__
 
 #include "IEcoLab1.h"
+#include "IEcoLab1Events.h"
 #include "IEcoSystem1.h"
 #include "IdEcoMemoryManager1.h"
-#include "IEcoCalculatorX.h" // почему-то X, а не А
-
+#include "IEcoEnumConnections.h"
+#include "IEcoConnectionPointContainer.h"
+#include "CEcoLab1ConnectionPoint.h"
+#include "IEcoCalculatorX.h"
+#include "IEcoCalculatorY.h"
 
 typedef struct CEcoLab1 {
 
     /* Таблица функций интерфейса IEcoLab1 */
     IEcoLab1VTbl* m_pVTblIEcoLab1;
 
+    /* Таблица функций интерфейса IEcoCalculatorX */
+    IEcoCalculatorXVTbl* m_pVTblX;
+
+    /* Таблица функций интерфейса IEcoCalculatorY */
+    IEcoCalculatorYVTbl* m_pVTblY;
+
+    /* Таблица функций интерфейса IEcoConnectionPointContainer */
+    IEcoConnectionPointContainerVTbl* m_pVTblICPC;
 
     /* Счетчик ссылок */
     uint32_t m_cRef;
@@ -41,22 +53,21 @@ typedef struct CEcoLab1 {
     /* Системный интерфейс */
     IEcoSystem1* m_pISys;
 
-    /* Данные экземпляра */
-    char_t* m_Name;
+    /* Точка подключения */
+    CEcoLab1ConnectionPoint* m_pISinkCP;
 
-	/* Указатель на интерфейс IEcoCalculatorX включаемого компонента */
+    /* Включения через A или B */
     IEcoCalculatorX* m_pIX;
-
+    /* Включения через E или D */
+    IEcoCalculatorY* m_pIY;
 
 } CEcoLab1, *CEcoLab1Ptr;
 
 /* Инициализация экземпляра */
-int16_t ECOCALLMETHOD initCEcoLab1(/*in*/ struct IEcoLab1* me, /* in */ IEcoUnknown *pIUnkSystem);
+int16_t ECOCALLMETHOD initCEcoLab1(/* in */ struct IEcoLab1* me, /* in */ IEcoUnknown *pIUnkSystem);
 /* Создание экземпляра */
 int16_t ECOCALLMETHOD createCEcoLab1(/* in */ IEcoUnknown* pIUnkSystem, /* in */ IEcoUnknown* pIUnkOuter, /* out */ IEcoLab1** ppIEcoLab1);
 /* Удаление */
 void ECOCALLMETHOD deleteCEcoLab1(/* in */ IEcoLab1* pIEcoLab1);
-
-static void swap_int64(int64_t* a, int64_t* b);
 
 #endif /* __C_ECOLAB1_H__ */

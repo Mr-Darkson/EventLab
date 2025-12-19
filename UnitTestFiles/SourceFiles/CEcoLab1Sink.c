@@ -1,4 +1,23 @@
-﻿#include "CEcoLab1Sink.h"
+﻿/*
+ * <кодировка символов>
+ *   Cyrillic (UTF-8 with signature) - Codepage 65001
+ * </кодировка символов>
+ *
+ * <сводка>
+ *   CEcoLab1Sink
+ * </сводка>
+ *
+ * <описание>
+ *   Данный исходный код описывает реализацию интерфейсов CEcoLab1Sink
+ * </описание>
+ *
+ * <автор>
+ *   Copyright (c) 2016 Vladimir Bashev. All rights reserved.
+ * </автор>
+ *
+ */
+
+#include "CEcoLab1Sink.h"
 #include "IEcoConnectionPointContainer.h"
 
 /*
@@ -80,116 +99,52 @@ uint32_t ECOCALLMETHOD CEcoLab1Sink_Release(/* in */ struct IEcoLab1Events* me) 
     return pCMe->m_cRef;
 }
 
-void CEcoLab1Sink_printInt64Array(const int64_t *array, size_t size) {
-    size_t i;
-    printf("[");
-    for (i = 0; i < size; ++i) {
-        printf("%lld", array[i]);
-        if (i < size - 1) {
-            printf(", ");
-        }
-    }
-    printf("]\n");
-}
+/*
+ *
+ * <сводка>
+ *   Функция OnSortIteration
+ * </сводка>
+ *
+ * <описание>
+ *   Функция обратного вызова
+ * </описание>
+ *
+ */
+int16_t ECOCALLMETHOD CEcoLab1Sink_OnSortIteration(/* in */ struct IEcoLab1Events* me, /* in */ int16_t indexStart, /* in */ int16_t indexEnd) {
+    CEcoLab1Sink* pCMe = (CEcoLab1Sink*)me;
 
-int16_t ECOCALLMETHOD CEcoLab1Sink_OnCocktailSortCalled(/* in */ struct IEcoLab1Events* me, /* in */ const void *startPtr, size_t elem_count) {
-    CEcoLab1Sink *pCMe = (CEcoLab1Sink *) me;
-    if (me == 0) {
+    if (me == 0 ) {
         return -1;
     }
-    
-    printf("=== COCKTAIL SHAKER SORT STARTED ===\n");
-    printf("Initial Array: ");
-    CEcoLab1Sink_printInt64Array((int64_t*)startPtr, elem_count);
-    printf("Array Size: %zu elements\n", elem_count);
-    printf("====================================\n");
-    
-    /* Сброс статистики */
-    pCMe->m_compareCount = 0;
-    pCMe->m_swapCount = 0;
-    pCMe->m_passCount = 0;
-    
-    Sleep(500);
+
+	printf("Iteration : %d -- %d\n", indexStart, indexEnd);
+
     return 0;
 }
 
-int16_t ECOCALLMETHOD CEcoLab1Sink_OnCompare(/* in */ struct IEcoLab1Events* me, /* in */ const void *element1, /* in */ const void *element2, /* in */ size_t index1, /* in */ size_t index2) {
-    CEcoLab1Sink *pCMe = (CEcoLab1Sink *) me;
-    int64_t value1, value2;
-    if (me == 0) {
+/*
+ *
+ * <сводка>
+ *   Функция OnSortSwap
+ * </сводка>
+ *
+ * <описание>
+ *   Функция обратного вызова
+ * </описание>
+ *
+ */
+int16_t ECOCALLMETHOD CEcoLab1Sink_OnSortSwap(/* in */ struct IEcoLab1Events* me, /* in */ int16_t indexSrc, /* in */ int16_t indexDst) {
+    CEcoLab1Sink* pCMe = (CEcoLab1Sink*)me;
+
+    if (me == 0 ) {
         return -1;
     }
-    
-    value1 = *(int64_t *)element1;
-    value2 = *(int64_t *)element2;
-    pCMe->m_compareCount++;
-    
-    printf("Compare #%u: array[%zu]=%lld %s array[%zu]=%lld\n", 
-           pCMe->m_compareCount, index1, value1, 
-           (value1 > value2) ? ">" : "<=",
-           index2, value2);
-    
-    Sleep(100);
+	
+	printf("Swap : %d <-> %d\n", indexSrc, indexDst);
+
     return 0;
 }
 
-int16_t ECOCALLMETHOD CEcoLab1Sink_OnSwap(/* in */ struct IEcoLab1Events* me, /* in */ const void *element1, /* in */ const void *element2, /* in */ size_t index1, /* in */ size_t index2) {
-    CEcoLab1Sink *pCMe = (CEcoLab1Sink *) me;
-    int64_t value1, value2;
-    if (me == 0) {
-        return -1;
-    }
-    
-    value1 = *(int64_t *)element1;
-    value2 = *(int64_t *)element2;
-    pCMe->m_swapCount++;
-    
-    printf("Swap #%u: array[%zu]=%lld <-> array[%zu]=%lld\n", 
-           pCMe->m_swapCount, index1, value1, index2, value2);
-    
-    Sleep(150);
-    return 0;
-}
-
-int16_t ECOCALLMETHOD CEcoLab1Sink_OnPassCompleted(/* in */ struct IEcoLab1Events* me, /* in */ const void *startPtr, size_t elem_count, int32_t pass_direction) {
-    CEcoLab1Sink *pCMe = (CEcoLab1Sink *) me;
-    if (me == 0) {
-        return -1;
-    }
-    
-    pCMe->m_passCount++;
-    const char* direction = (pass_direction == 1) ? "LEFT->RIGHT" : "RIGHT->LEFT";
-    
-    printf("--- Pass #%u Completed (%s) ---\n", pCMe->m_passCount, direction);
-    printf("Current Array: ");
-    CEcoLab1Sink_printInt64Array((int64_t*)startPtr, elem_count);
-    printf("Statistics: Comparisons=%u, Swaps=%u\n", pCMe->m_compareCount, pCMe->m_swapCount);
-    printf("-------------------------------\n");
-    
-    Sleep(300);
-    return 0;
-}
-
-int16_t ECOCALLMETHOD CEcoLab1Sink_OnSortCompleted(/* in */ struct IEcoLab1Events* me, /* in */ const void *startPtr, size_t elem_count) {
-    CEcoLab1Sink *pCMe = (CEcoLab1Sink *) me;
-    if (me == 0) {
-        return -1;
-    }
-    
-    printf("=== COCKTAIL SHAKER SORT COMPLETED ===\n");
-    printf("Final Sorted Array: ");
-    CEcoLab1Sink_printInt64Array((int64_t*)startPtr, elem_count);
-    printf("TOTAL STATISTICS:\n");
-    printf("  - Total Passes: %u\n", pCMe->m_passCount);
-    printf("  - Total Comparisons: %u\n", pCMe->m_compareCount);
-    printf("  - Total Swaps: %u\n", pCMe->m_swapCount);
-    printf("  - Efficiency Ratio: %.2f swaps/comparison\n", 
-           (float)pCMe->m_swapCount / (pCMe->m_compareCount > 0 ? pCMe->m_compareCount : 1));
-    printf("======================================\n");
-    
-    Sleep(500);
-    return 0;
-}
 
 /*
  *
@@ -214,6 +169,7 @@ int16_t ECOCALLMETHOD CEcoLab1Sink_Advise(/* in */ struct CEcoLab1Sink* me, /* i
         pCPC->pVTbl->Release(pCPC);
         pCPC = 0;
         if (result == 0 && pCP != 0) {
+
             result = pCP->pVTbl->Advise(pCP, (IEcoUnknown*)me, &me->m_cCookie);
             pCP->pVTbl->Release(pCP);
             pCP = 0;
@@ -260,11 +216,8 @@ IEcoLab1VTblEvents g_x2D2E3B9214F248A6A09ECB494B59C795VTblEvents = {
     CEcoLab1Sink_QueryInterface,
     CEcoLab1Sink_AddRef,
     CEcoLab1Sink_Release,
-    CEcoLab1Sink_OnCocktailSortCalled,
-    CEcoLab1Sink_OnCompare,
-    CEcoLab1Sink_OnSwap,
-    CEcoLab1Sink_OnPassCompleted,
-    CEcoLab1Sink_OnSortCompleted
+    CEcoLab1Sink_OnSortIteration,
+    CEcoLab1Sink_OnSortSwap
 };
 
 /*
@@ -297,14 +250,8 @@ int16_t ECOCALLMETHOD createCEcoLab1Sink(/* in */ IEcoMemoryAllocator1* pIMem, /
     /* Установка счетчика ссылок на компонент */
     pCMe->m_cRef = 1;
 
-    /* Создание таблицы функций интерфейса IEcoLab1Events */
+    /* Создание таблицы функций интерфейса IEcoP2PEvents */
     pCMe->m_pVTblIEcoLab1Events = &g_x2D2E3B9214F248A6A09ECB494B59C795VTblEvents;
-
-    /* Инициализация статистики */
-    pCMe->m_compareCount = 0;
-    pCMe->m_swapCount = 0;
-    pCMe->m_passCount = 0;
-    pCMe->m_cCookie = 0;
 
     *ppIEcoLab1Events = (IEcoLab1Events*)pCMe;
 
